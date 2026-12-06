@@ -1,0 +1,37 @@
+name: Bug report
+description: Report a problem without sharing credentials or personal data
+title: '[Bug]: '
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Never include your Climote device ID, username, password, token,
+        private network addresses or unredacted logs in a public issue.
+  - type: input
+    id: ha_version
+    attributes:
+      label: Home Assistant version
+      placeholder: '2026.12.0'
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Climote integration version
+      placeholder: '3.1.0'
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and expected behaviour
+      description: Explain what happened, without private account data.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce (redacted)
+    validations:
+      required: false

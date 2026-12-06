@@ -1,0 +1,14 @@
+{
+  "domain": "climate_climote",
+  "name": "Climote",
+  "codeowners": ["@sn0ba11"],
+  "config_flow": true,
+  "documentation": "https://github.com/sn0ba11/home-assistant-climote#readme",
+  "integration_type": "hub",
+  "categories": ["climate.thermostats_heating"],
+  "iot_class": "cloud_polling",
+  "connectivity": ["cloud"],
+  "issue_tracker": "https://github.com/sn0ba11/home-assistant-climote/issues",
+  "requirements": ["beautifulsoup4>=4.12.0"],
+  "version": "3.1.0"
+}

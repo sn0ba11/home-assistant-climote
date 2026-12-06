@@ -1,0 +1,15 @@
+<div id="manager">
+  <h1>climote manager</h1>
+  <form action="/manager/search" method="get">
+    <input type="text" name="q" value="" placeholder="Search">
+  </form>
+  <div class="nav">
+    <a href="/manager/features">Home</a>
+    <a href="/manager/edit-heating-schedule?heatingScheduleId=12345&amp;startday=mon">Edit heating schedule</a>
+    <a href="/manager/logout">Log out</a>
+  </div>
+  <form action="/manager/boost" method="post">
+    <input type="hidden" name="cs_token_rf" value="sanitised-csrf-token-value">
+    <button type="submit">Boost</button>
+  </form>
+</div>

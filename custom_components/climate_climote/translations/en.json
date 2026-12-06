@@ -1,0 +1,52 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Before connecting Climote",
+        "description": "You need a Climote controller registered at https://climote.climote.ie/manager/login, its device ID, and your portal username and password. This integration is NOT local: it uses the Climote web portal, which communicates with the controller over GSM/SMS. Physical status refreshes can incur SMS costs or use your plan allowance. The default interval is 24 hours, adjustable after setup. Commands can take time to reach the controller. No credentials are shared with the integration maintainer.",
+        "data": {
+          "acknowledge_cloud": "I understand that Climote uses a cloud service and SMS for physical updates"
+        }
+      },
+      "credentials": {
+        "title": "Sign in to Climote",
+        "description": "Enter the same device ID, portal username, and password used to sign in at https://climote.climote.ie/manager/login. Credentials are stored in Home Assistant and never included in diagnostics. After connection, set the physical refresh interval under Configure.",
+        "data": {
+          "climote_id": "Climote device ID",
+          "username": "Username",
+          "password": "Password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reauthenticate Climote",
+        "description": "Climote rejected the stored credentials for {device}. Enter your current username and password.",
+        "data": {
+          "username": "Username",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "acknowledge_cloud": "Please confirm you understand the cloud and SMS dependency",
+      "cannot_connect": "Failed to connect to the Climote service",
+      "invalid_auth": "Invalid authentication",
+      "unexpected_response": "The Climote service returned an unexpected response",
+      "unknown": "Unexpected error"
+    },
+    "abort": {
+      "already_configured": "This Climote device is already configured",
+      "reauth_successful": "Re-authentication was successful"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Climote options",
+        "data": {
+          "interval": "Refresh interval (hours between device polls)",
+          "boost": "Default boost duration (hours)"
+        }
+      }
+    }
+  }
+}

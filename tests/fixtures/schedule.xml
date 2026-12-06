@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<heatingSchedule>
+  <zoneInfo>
+    <zone>
+      <active>1</active>
+      <label>Living</label>
+    </zone>
+    <zone>
+      <active>1</active>
+      <label>Bedrooms</label>
+    </zone>
+    <zone>
+      <active>1</active>
+      <label>Water</label>
+    </zone>
+  </zoneInfo>
+</heatingSchedule>

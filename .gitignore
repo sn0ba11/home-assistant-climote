@@ -1,0 +1,8 @@
+**/save-commands.json
+__pycache__
+**/*.pyc
+**/config.json
+
+.venv
+.pytest_cache
+.ruff_cache

@@ -1,0 +1,27 @@
+{
+  "holiday": "00",
+  "hold": null,
+  "updated_at": "16:02",
+  "unit_time": "16:00",
+  "zone1": {
+    "burner": 1,
+    "status": "5",
+    "temperature": "17",
+    "thermostat": 21,
+    "timeRemaining": 30
+  },
+  "zone2": {
+    "burner": 0,
+    "status": null,
+    "temperature": "--",
+    "thermostat": 19,
+    "timeRemaining": null
+  },
+  "zone3": {
+    "burner": 0,
+    "status": null,
+    "temperature": false,
+    "thermostat": 0,
+    "timeRemaining": null
+  }
+}
