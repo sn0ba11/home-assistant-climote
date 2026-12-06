@@ -3,14 +3,14 @@
     "step": {
       "user": {
         "title": "Before connecting Climote",
-        "description": "You need a Climote controller registered at https://climote.climote.ie/manager/login, its device ID, and your portal username and password. This integration is NOT local: it uses the Climote web portal, which communicates with the controller over GSM/SMS. Physical status refreshes can incur SMS costs or use your plan allowance. The default interval is 24 hours, adjustable after setup. Commands can take time to reach the controller. No credentials are shared with the integration maintainer.",
+        "description": "You need a Climote controller registered in the Climote web portal, its device ID, and your portal username and password. This integration is NOT local: it uses the Climote web portal, which communicates with the controller over GSM/SMS. Physical status refreshes can incur SMS costs or use your plan allowance. The default interval is 24 hours, adjustable after setup. Commands can take time to reach the controller. No credentials are shared with the integration maintainer.",
         "data": {
           "acknowledge_cloud": "I understand that Climote uses a cloud service and SMS for physical updates"
         }
       },
       "credentials": {
         "title": "Sign in to Climote",
-        "description": "Enter the same device ID, portal username, and password used to sign in at https://climote.climote.ie/manager/login. Credentials are stored in Home Assistant and never included in diagnostics. After connection, set the physical refresh interval under Configure.",
+        "description": "Enter the same device ID, portal username, and password used to sign in in the Climote web portal. Credentials are stored in Home Assistant and never included in diagnostics. After connection, set the physical refresh interval under Configure.",
         "data": {
           "climote_id": "Climote device ID",
           "username": "Username",
