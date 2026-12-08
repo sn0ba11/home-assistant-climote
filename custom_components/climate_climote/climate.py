@@ -58,7 +58,7 @@ class ClimoteZoneClimate(ClimoteZoneEntity, ClimateEntity):
         | ClimateEntityFeature.TURN_OFF
     )
     _attr_target_temperature_step = PRECISION_WHOLE
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
 
     def __init__(self, runtime: ClimoteRuntimeData, zone_id: int) -> None:
         """Initialise the climate entity."""
@@ -82,14 +82,14 @@ class ClimoteZoneClimate(ClimoteZoneEntity, ClimateEntity):
         return HVACAction.OFF
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Return the measured temperature, or None when unknown."""
         if (zone := self.zone) is None:
             return None
         return zone.current_temperature
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Return the target temperature, or None when unknown."""
         if (zone := self.zone) is None:
             return None

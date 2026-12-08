@@ -26,6 +26,7 @@ from homeassistant.util import dt as dt_util
 from pytest_homeassistant.common import async_fire_time_changed
 
 from custom_components.climate_climote import api
+from custom_components.climate_climote.climate import ClimoteZoneClimate
 
 from .conftest import (
     LOGIN_OK_HTML,
@@ -33,6 +34,17 @@ from .conftest import (
     get_entity_id,
     setup_integration,
 )
+
+
+def test_uses_native_temperature_entity_properties() -> None:
+    """Avoid the deprecated climate properties removed in HA 2027.11."""
+    properties = ClimoteZoneClimate.__dict__
+    assert "native_current_temperature" in properties
+    assert "native_target_temperature" in properties
+    assert "_attr_native_temperature_unit" in properties
+    assert "current_temperature" not in properties
+    assert "target_temperature" not in properties
+    assert "_attr_temperature_unit" not in properties
 
 
 async def test_climate_states(hass, config_entry, aioclient_mock) -> None:
