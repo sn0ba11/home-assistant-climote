@@ -13,7 +13,7 @@ from homeassistant.config_entries import (
     OptionsFlow,
 )
 from homeassistant.core import callback
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from homeassistant.helpers.selector import (
     NumberSelector,
     NumberSelectorConfig,
@@ -75,7 +75,7 @@ class ClimoteConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> str | None:
         """Try the credentials against Climote; return an error key or None."""
         client = ClimoteClient(
-            async_get_clientsession(self.hass), climote_id, username, password
+            async_create_clientsession(self.hass), climote_id, username, password
         )
         try:
             await client.async_validate()
@@ -89,6 +89,8 @@ class ClimoteConfigFlow(ConfigFlow, domain=DOMAIN):
             # Deliberately no exception details: they could echo request data.
             _LOGGER.warning("Unexpected Climote credential validation failure")
             return "unknown"
+        finally:
+            await client.async_close()
         return None
 
     async def async_step_user(

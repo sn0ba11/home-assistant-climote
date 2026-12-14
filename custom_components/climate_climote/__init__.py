@@ -67,8 +67,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # Do not hold Home Assistant startup hostage to Climote's slow service.
     # Status/auth failures are handled by coordinator refreshes after entities
     # have been restored.
-    # Known hub layout: room heating, second heating zone, hot water.  Status
-    # refreshes can later replace these labels when Climote supplies them.
+    # Fixed three-zone hub layout. Cached status refreshes update values, not
+    # zone labels or which entities exist. See the limitation in README.md.
     client.zone_names = {1: "Living", 2: "Zone 2", 3: "Water"}
     coordinator = ClimoteDataUpdateCoordinator(hass, entry, client)
     # Seed the coordinator so all platforms can be created immediately.

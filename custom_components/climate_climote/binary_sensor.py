@@ -20,7 +20,7 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Expose heating activity for the living zone."""
+    """Expose heating activity for the fixed first heating zone."""
     runtime: ClimoteRuntimeData = hass.data[DOMAIN][entry.entry_id]
     async_add_entities(
         [ClimoteHeatingRunningBinarySensor(runtime, 1)],

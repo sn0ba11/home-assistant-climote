@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import aiohttp
+import pytest
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from custom_components.climate_climote import api
+from custom_components.climate_climote import config_flow as climote_config_flow
 from custom_components.climate_climote.const import (
     CONF_BOOST_DURATION,
     CONF_CLIMOTE_ID,
@@ -89,6 +92,43 @@ async def test_user_flow_invalid_auth(hass, aioclient_mock) -> None:
     )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "invalid_auth"}
+
+
+@pytest.mark.parametrize("login_html", [LOGIN_OK_HTML, LOGIN_FAIL_HTML])
+async def test_credentials_validation_closes_its_private_cookie_session(
+    hass, aioclient_mock, monkeypatch, login_html
+) -> None:
+    """Validation must neither share cookies nor leak a session on failure."""
+    created_sessions = []
+    create_session = climote_config_flow.async_create_clientsession
+
+    def track_created_session(hass):
+        session = create_session(hass)
+        created_sessions.append(session)
+        return session
+
+    monkeypatch.setattr(
+        climote_config_flow, "async_create_clientsession", track_created_session
+    )
+    shared_session = async_get_clientsession(hass)
+    aioclient_mock.post(api.LOGIN_URL, text=login_html)
+    if login_html == LOGIN_OK_HTML:
+        aioclient_mock.get(api.LOGOUT_URL, text="")
+
+    result = await start_credentials_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], USER_INPUT
+    )
+
+    assert result["type"] is (
+        FlowResultType.CREATE_ENTRY
+        if login_html == LOGIN_OK_HTML
+        else FlowResultType.FORM
+    )
+    assert len(created_sessions) == 1
+    assert created_sessions[0] is not shared_session
+    assert created_sessions[0].closed
+    assert not shared_session.closed
 
 
 async def test_user_flow_cannot_connect(hass, aioclient_mock) -> None:

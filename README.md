@@ -76,15 +76,24 @@ Home Assistant `custom_components` directory and restart.
 
 ## Entities created
 
-For each active zone (zone names come from your heating schedule):
+The current integration creates zone controls for a fixed three-zone Climote
+layout: **Living** (zone 1), **Zone 2** (zone 2), and **Water** (zone 3).
+These are default labels, **not names discovered from your heating schedule**.
+It does not currently discover which zones are enabled on your particular hub.
+Zones without data may therefore have controls that do not reflect a usable
+zone. Check your Climote portal before using any boost or temperature control.
 
 | Entity | Description |
 | --- | --- |
-| `climate.<zone>` | Heating zone with current/target temperature. Only created for zones that report temperature data (hot water zones usually don't). `HVACMode.HEAT` reflects an active timed boost. |
+| `climate.<zone>` | Created for **zones 1 and 2**, even if the portal has not supplied temperature readings. There is no climate entity for zone 3 (Water). Current/target temperature may be unknown until reported; their absence does not suppress entity creation. `HVACMode.HEAT` reflects an active timed boost. |
 | `button.<zone>_boost` | Start a timed boost using the zone's configured duration. |
 | `button.<zone>_stop_boost` | Stop an active boost. |
 | `select.<zone>_boost_duration` | Boost duration (0.5–9 hours) used by the boost button and by setting the climate entity to HEAT. Local setting, restored across restarts. |
 | `sensor.<zone>_boost_remaining` | Minutes of boost remaining, corrected for the device/server clock offset (midnight-rollover safe) and counted down between polls. |
+
+The **Heating Running** binary sensor is created only for zone 1. Its state
+reflects that zone's reported boost/burner activity; it does not aggregate
+all heating zones.
 
 ## Options
 

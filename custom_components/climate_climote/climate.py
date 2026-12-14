@@ -30,7 +30,7 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up climate entities for zones that report temperature data."""
+    """Set up the two fixed heating-zone climate entities."""
     runtime: ClimoteRuntimeData = hass.data[DOMAIN][entry.entry_id]
     # Climote commonly has two heating zones and a third hot-water zone.
     # Register both heating zones before the first cached network refresh so

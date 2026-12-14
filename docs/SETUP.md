@@ -37,9 +37,11 @@ information, or raw HTTP traces into public GitHub issues.
   communicate with the controller. An HTTP success means the portal accepted
   the command, **not** that the controller confirmed it.
 - Cloud outages, GSM issues and an empty SMS allowance can delay updates.
-- Up to three typical zones are exposed, with heating thermostats for zones 1
-  and 2, and zone 3 commonly used for hot water. Actual zone names and status
-  are updated from Climote's cached server response.
+- The integration currently exposes a fixed three-zone layout, with heating
+  thermostats for zones 1 and 2 and zone 3 labelled Water. The labels
+  (Living, Zone 2, Water) are defaults, not names discovered from the portal.
+  The cached server response updates zone status, but does not rename entities
+  or discover which zones are enabled on a particular hub.
 
 ## Moving from the earlier custom integration
 
