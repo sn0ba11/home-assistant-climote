@@ -5,11 +5,37 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from unittest.mock import AsyncMock
 
+from custom_components.climate_climote.api import ClimoteResponseError
 from custom_components.climate_climote.coordinator import (
     ClimoteDataUpdateCoordinator,
+    _safe_error_code,
 )
 
 from .conftest import TEST_CLIMOTE_ID
+
+
+def test_cached_status_logging_never_reveals_portal_response_or_credentials() -> None:
+    """Log known error categories, never exception contents from the portal."""
+    assert (
+        _safe_error_code(ClimoteResponseError("No cached status available"))
+        == "no_cached_status"
+    )
+    assert (
+        _safe_error_code(ClimoteResponseError("Status response was not valid JSON"))
+        == "invalid_json"
+    )
+    assert (
+        _safe_error_code(
+            ClimoteResponseError(
+                "Climote returned HTTP 503 for https://climote.climote.ie/manager/get-status"
+            )
+        )
+        == "http_503"
+    )
+    assert (
+        _safe_error_code(ClimoteResponseError("secret=should-not-be-logged"))
+        == "unexpected_portal_response"
+    )
 
 
 def test_default_interval_does_not_send_sms_immediately(hass, config_entry) -> None:

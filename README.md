@@ -8,8 +8,8 @@
 
 A Home Assistant custom integration for the [Climote](https://climote.ie/)
 remote heating controller. It polls the Climote web portal
-(`climote.climote.ie`) and exposes your heating zones as climate entities,
-with buttons for timed boosts.
+(`climote.climote.ie`) and exposes fixed heating-zone climate entities
+(zones 1 and 2), with timed boost controls for three zone IDs.
 
 This is a modernised, security-hardened fork of the original
 [`home-assistant-climote`](https://github.com/encryptix/home-assistant-climote)
@@ -23,8 +23,8 @@ data update coordinator, diagnostics, tests, and no credential logging.
   (<https://climote.climote.ie/manager/login>), with working portal
   credentials: your **Climote device ID** (the number on your unit/account),
   **username** and **password**.
-- Up to three heating zones (typically two heating zones plus hot water),
-  as presented by the portal.
+- A typical three-zone Climote hub (usually two heating zones and one hot-water
+  zone). The integration does not currently discover which zones are enabled.
 - **Cloud dependency:** everything goes through Climote's cloud service,
   which relays commands to the hub **over SMS**. There is no local API. If
   the portal is down, or the hub has no GSM signal or SMS credit, the
@@ -33,8 +33,9 @@ data update coordinator, diagnostics, tests, and no credential logging.
 ## Install from Home Assistant Marketplace
 
 For **Home Assistant 2026.11.0 or newer**, open **Settings → Marketplace** and
-search for **Climote** after the repository is listed in the catalog.
-Until catalog approval, open [the Climote repository in Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?repository=sn0ba11/home-assistant-climote)
+search for **Climote**. The integration was accepted into the community
+catalog on 14 December 2026; new entries may take several hours to propagate.
+If it is not visible yet, use [the repository link in Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?repository=sn0ba11/home-assistant-climote)
 or add `https://github.com/sn0ba11/home-assistant-climote` as a custom
 integration repository.
 

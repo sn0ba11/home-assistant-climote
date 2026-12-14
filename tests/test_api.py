@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime
 
 import aiohttp
 import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMockResponse
 
 from custom_components.climate_climote import api
 from custom_components.climate_climote.api import (
@@ -179,6 +181,61 @@ async def test_double_encoded_cached_status(hass, aioclient_mock) -> None:
 
     assert status.zones[1].boosted is True
     assert status.zones[1].burner_on is True
+
+
+async def test_cached_status_accepts_live_boost_field_without_status() -> None:
+    """The currently observed portal layout uses boost/hold, not status."""
+    payload = {
+        "zone1": {
+            "burner": 0,
+            "boost": "01",
+            "hold": "00",
+            "temperature": "19",
+            "thermostat": 21,
+        },
+        "zone2": {
+            "burner": 1,
+            "boost": "00",
+            "hold": "00",
+            "temperature": "--",
+            "thermostat": 0,
+        },
+        "zone3": {
+            "burner": 0,
+            "boost": "00",
+            "hold": "00",
+            "temperature": "0",
+            "thermostat": 0,
+        },
+    }
+    parsed = api.parse_status_payload(
+        payload, {1: "Living", 2: "Zone 2", 3: "Water"}, datetime.now(UTC)
+    )
+    assert parsed.zones[1].boosted is True
+    assert parsed.zones[1].current_temperature == 19
+    assert parsed.zones[2].burner_on is True
+    assert parsed.zones[2].boosted is False
+    assert parsed.zones[2].current_temperature is None
+    assert parsed.zones[3].boosted is False
+
+
+async def test_cached_status_retries_one_transient_empty_response(
+    hass, aioclient_mock
+) -> None:
+    """A transient missing cache must not trigger an SMS/forced refresh."""
+    aioclient_mock.post(api.LOGIN_URL, text=LOGIN_OK_HTML)
+    aioclient_mock.get(api.LOGOUT_URL, text="")
+    responses = iter(("0", STATUS_JSON))
+
+    async def next_cached_response(method, url, data):
+        return AiohttpClientMockResponse(method, url, text=next(responses))
+
+    aioclient_mock.get(api.STATUS_CACHED_URL, side_effect=next_cached_response)
+
+    client = make_client(hass)
+    status = await client.async_get_status(force=False)
+    assert len(status.zones) == 3
+    assert aioclient_mock.call_count == 4  # login, 2 cached reads, logout
 
 
 async def test_malformed_status_response(hass, aioclient_mock) -> None:

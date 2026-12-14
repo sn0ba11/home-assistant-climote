@@ -112,6 +112,11 @@ def _parse_minutes(value: Any) -> int | None:
         return None
 
 
+def _boost_active(value: Any) -> bool:
+    """Interpret the live portal's numeric boost field, including '00'."""
+    return value is not None and bool(re.search(r"[1-9]", str(value)))
+
+
 def parse_status_payload(
     payload: Any, zone_names: dict[int, str], fetched_at: datetime
 ) -> ClimoteStatus:
@@ -132,7 +137,13 @@ def parse_status_payload(
             name=zone_names.get(zone_id, f"Zone {zone_id}"),
             current_temperature=_parse_temperature(zone_data.get("temperature")),
             target_temperature=_parse_temperature(zone_data.get("thermostat")),
-            boosted=str(zone_data.get("status")) == "5",
+            # Older manager responses use status=5; the live portal may
+            # instead report a numeric boost field (00 means inactive).
+            boosted=(
+                str(zone_data["status"]) == "5"
+                if "status" in zone_data
+                else _boost_active(zone_data.get("boost"))
+            ),
             burner_on=str(zone_data.get("burner")) == "1",
             boost_minutes_remaining=_parse_minutes(zone_data.get("timeRemaining")),
         )
@@ -148,6 +159,21 @@ def parse_status_payload(
         unit_time=unit_time if isinstance(unit_time, str) else None,
         fetched_at=fetched_at,
     )
+
+
+def parse_status_response(
+    text: str, zone_names: dict[int, str], fetched_at: datetime
+) -> ClimoteStatus:
+    """Decode the portal's normal, double-encoded or unavailable response."""
+    if text.strip() == "0":
+        raise ClimoteResponseError("No cached status available")
+    try:
+        payload = json.loads(text)
+        if isinstance(payload, str):
+            payload = json.loads(payload)
+    except json.JSONDecodeError as err:
+        raise ClimoteResponseError("Status response was not valid JSON") from err
+    return parse_status_payload(payload, zone_names, fetched_at)
 
 
 class ClimoteClient:
@@ -340,25 +366,24 @@ class ClimoteClient:
                         "Climote device (it may be offline)"
                     )
                 await asyncio.sleep(self._poll_interval)
+            return parse_status_response(text, self.zone_names, fetched_at)
         else:
             # Cached status is the fast startup/polling path. A physical
             # controller refresh is handled separately in the coordinator.
             # Climote expects the account fields even on the cached-status GET.
             # Omitting the request body returns a non-status response from the
             # legacy manager endpoint despite an authenticated session.
-            text = await self._request("GET", STATUS_CACHED_URL, data=self._creds)
-            if text.strip() == "0":
-                raise ClimoteResponseError("No cached status available")
-
-        try:
-            payload = json.loads(text)
-            # The legacy Climote manager now sometimes JSON-encodes the status
-            # object twice, returning a JSON string whose contents are JSON.
-            if isinstance(payload, str):
-                payload = json.loads(payload)
-        except json.JSONDecodeError as err:
-            raise ClimoteResponseError("Status response was not valid JSON") from err
-        return parse_status_payload(payload, self.zone_names, fetched_at)
+            # One bounded retry handles transient empty/malformed cached
+            # responses without initiating any physical SMS refresh.
+            for attempt in range(2):
+                text = await self._request("GET", STATUS_CACHED_URL, data=self._creds)
+                try:
+                    return parse_status_response(text, self.zone_names, fetched_at)
+                except ClimoteResponseError:
+                    if attempt:
+                        raise
+                    await asyncio.sleep(0.25)
+        raise AssertionError("Unreachable cached status retry branch")
 
     async def async_boost(self, zone_id: int, hours: float) -> None:
         """Boost a zone for the given number of hours (0 stops the boost)."""
